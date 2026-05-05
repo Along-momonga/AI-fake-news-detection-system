@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fake News Detector — Multi-AI News Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=20260421-1"/>
+</head>
+<body>
+  <canvas id="matrix-canvas"></canvas>
+  <div class="scanline"></div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <span class="hex">⬡</span>
+        <span class="hex-inner">F</span>
+      </div>
+      <div class="logo-text">
+        <span class="logo-main">FAKE NEWS <span class="accent">DETECTOR</span></span>
+        <span class="logo-sub">MULTI-AI CREDIBILITY ANALYSIS SYSTEM</span>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span class="status-dot"></span>
+      <span class="status-text">SYSTEM ONLINE</span>
+      <span class="status-divider">|</span>
+      <span id="clock"></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-label">// INITIALIZE SCAN</div>
+      <h1>DETECT.<span class="accent">ANALYZE.</span>VERIFY.</h1>
+      <p class="hero-sub">Three AI models run simultaneously. Results are cross-referenced to produce a single high-confidence verdict.</p>
+      <div class="model-badges">
+        <span class="badge">⬡ GPT-4.1</span>
+        <span class="badge">⬡ CLAUDE SONNET 4.6</span>
+        <span class="badge">⬡ Grok 4</span>
+        <span class="badge accent-badge">⬡ CONSENSUS ENGINE</span>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="text">
+        <span class="tab-icon">▶</span> PASTE TEXT
+      </button>
+      <button class="tab" data-tab="url">
+        <span class="tab-icon">▶</span> PASTE URL
+      </button>
+    </div>
+
+    <!-- Text panel -->
+    <div class="panel" id="panel-text">
+      <div class="panel-header">
+        <span>// INPUT STREAM</span>
+        <span id="char-count">0 CHARS</span>
+      </div>
+      <textarea id="news-text" placeholder="PASTE NEWS ARTICLE, HEADLINE, OR POST TEXT HERE...&#10;&#10;> AWAITING INPUT_"></textarea>
+      <button class="btn-analyze" id="btn-text">
+        <span class="btn-icon">▶▶</span> INITIATE ANALYSIS
+      </button>
+    </div>
+
+    <!-- URL panel -->
+    <div class="panel hidden" id="panel-url">
+      <div class="panel-header"><span>// TARGET URL</span></div>
+      <div class="url-input-wrap">
+        <span class="url-prefix">https://</span>
+        <input type="url" id="news-url" placeholder="www.example.com/article..."/>
+      </div>
+      <div class="url-note">
+        <span class="note-icon">⚠</span>
+        NEWS SITES SUPPORTED. SOCIAL MEDIA (INSTAGRAM, FACEBOOK, TIKTOK) REQUIRES MANUAL TEXT INPUT.
+      </div>
+      <button class="btn-analyze" id="btn-url">
+        <span class="btn-icon">▶▶</span> INITIATE SCAN
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading hidden" id="loading">
+      <div class="loading-grid">
+        <div class="load-model" id="load-0">
+          <div class="load-icon">⬡</div>
+          <div class="load-name">GPT-4.1</div>
+          <div class="load-bar"><div class="load-fill"></div></div>
+          <div class="load-status">SCANNING...</div>
+        </div>
+        <div class="load-model" id="load-1">
+          <div class="load-icon">⬡</div>
+          <div class="load-name">CLAUDE SONNET 4.6</div>
+          <div class="load-bar"><div class="load-fill"></div></div>
+          <div class="load-status">SCANNING...</div>
+        </div>
+        <div class="load-model" id="load-2">
+          <div class="load-icon">⬡</div>
+          <div class="load-name">GROK 4</div>
+          <div class="load-bar"><div class="load-fill"></div></div>
+          <div class="load-status">SCANNING...</div>
+        </div>
+      </div>
+      <div class="load-consensus">
+        <span class="blink">▶</span> CROSS-REFERENCING MODEL OUTPUTS...
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-box hidden" id="error-box">
+      <span class="err-icon">✕</span>
+      <div>
+        <div class="err-title">SYSTEM ERROR</div>
+        <div id="error-msg"></div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results hidden" id="results">
+
+      <!-- Main verdict -->
+      <div class="verdict-panel" id="verdict-panel">
+        <div class="vp-left">
+          <div class="vp-label">// CONSENSUS VERDICT</div>
+          <div class="verdict-main" id="verdict-main">ANALYZING</div>
+          <div class="verdict-sub" id="verdict-sub"></div>
+        </div>
+        <div class="vp-right">
+          <div class="confidence-ring-wrap">
+            <svg class="confidence-ring" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" class="ring-bg"/>
+              <circle cx="60" cy="60" r="50" class="ring-fill" id="ring-fill"/>
+            </svg>
+            <div class="ring-label">
+              <div class="ring-val" id="ring-val">0%</div>
+              <div class="ring-sub">CONFIDENCE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model breakdown -->
+      <div class="section-title">// MODEL BREAKDOWN</div>
+      <div class="model-grid" id="model-grid"></div>
+
+      <div class="disagreement-warning hidden" id="disagreement-warning">
+        ⚠ HIGH MODEL DISAGREEMENT — MANUAL REVIEW RECOMMENDED
+      </div>
+
+      <!-- Scraped title -->
+      <div id="scraped-title" class="scraped-title hidden"></div>
+
+      <!-- Summary -->
+      <div class="section-title">// CONTENT SUMMARY</div>
+      <div class="cyber-card">
+        <p id="summary-text" class="summary-text"></p>
+      </div>
+
+      <!-- Three cards -->
+      <div class="three-col">
+        <div>
+          <div class="section-title">// ANALYSIS POINTS</div>
+          <div class="cyber-card">
+            <ul id="reasons-list" class="cyber-list"></ul>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">// RED FLAGS DETECTED</div>
+          <div class="cyber-card">
+            <ul id="flags-list" class="cyber-list flags"></ul>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">// CREDIBILITY BREAKDOWN</div>
+          <div class="cyber-card breakdown-card" id="credibility-breakdown">
+            <ul id="score-breakdown-list" class="cyber-list"></ul>
+            <div class="cred-total" id="cred-total">TOTAL CREDIBILITY SCORE: 0.0 / 100</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendation -->
+      <div class="section-title">// SYSTEM RECOMMENDATION</div>
+      <div class="cyber-card rec-card">
+        <span class="rec-icon">▶</span>
+        <p id="recommendation-text"></p>
+      </div>
+
+      <button class="btn-reset" id="btn-reset">⟳ RUN NEW SCAN</button>
+    </div>
+  <!-- History Section -->
+  <div class="history-section" id="history-section">
+    <div class="history-header">
+      <div class="section-title" style="margin:0">// SCAN HISTORY</div>
+      <button class="btn-clear" id="btn-clear-history">✕ CLEAR ALL</button>
+    </div>
+    <div id="history-container">
+      <div class="history-empty">NO SCANS YET. RUN AN ANALYSIS TO SEE HISTORY.</div>
+    </div>
+  </div>
+  </main>
+
+  <footer>
+    <span>FAKE NEWS DETECTOR v2.0</span>
+    <span class="footer-div">|</span>
+    <span>MULTI-MODEL CONSENSUS ENGINE</span>
+    <span class="footer-div">|</span>
+    <span>POWERED BY AICREDITS.IN</span>
+  </footer>
+
+  <script src="/static/script.js?v=20260421-1"></script>
+</body>
+</html>
